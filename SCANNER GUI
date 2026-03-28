@@ -1,0 +1,47 @@
+#!/usr/bin/env python
+
+import customtkinter as ctk
+import socket
+import threading
+
+def scan_ports():
+    target = entry.get()
+    output.delete("0.0", "end")
+
+    try:
+        ip = socket.gethostbyname(target)
+        output.insert("end", f"Scanning {ip}...\n")
+
+        for port in range(1, 1025):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.5)
+
+            result = sock.connect_ex((ip, port))
+            if result == 0:
+                output.insert("end", f"Port {port} is OPEN\n")
+
+            sock.close()
+
+    except Exception as e:
+        output.insert("end", f"Error: {e}")
+
+def run_scan():
+    thread = threading.Thread(target=scan_ports)
+    thread.start()
+
+# GUI
+ctk.set_appearance_mode("dark")
+app = ctk.CTk()
+app.title("SentinelScan")
+app.geometry("500x400")
+
+entry = ctk.CTkEntry(app, placeholder_text="Enter IP or Domain")
+entry.pack(pady=10)
+
+btn = ctk.CTkButton(app, text="Start Scan", command=run_scan)
+btn.pack(pady=10)
+
+output = ctk.CTkTextbox(app, width=450, height=300)
+output.pack(pady=10)
+
+app.mainloop()
